@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Applied Bridges · Cyber Academy</title>
+<style>
+:root{font:16px/1.65 system-ui;color-scheme:dark;background:#101827;color:#e9eef7}*{box-sizing:border-box}body{margin:0}header,main{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}a{color:#93c5fd}h1,h2,h3{line-height:1.3}.muted{color:#b6c3d5}.panel{background:#1b283a;border:1px solid #40516b;border-radius:12px;padding:22px;margin:18px 0}button,input,textarea{font:inherit}button{background:#2563eb;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{background:#0c1422;border:1px solid #64748b;color:white;padding:10px;border-radius:6px;width:100%}textarea{min-height:100px}label{display:block;margin:12px 0}pre{overflow:auto;padding:14px;background:#0b1220;border-radius:8px}code{color:#a5f3fc}.tag{font-size:.8rem;color:#bfdbfe}details{margin:12px 0}nav a{margin-right:15px}#feedback{font-weight:bold} .good{color:#86efac}.warn{color:#fcd34d}ul{padding-left:24px}
+</style></head><body><header><strong>Cyber Academy · Applied Bridges</strong><a href="./index.html#Curriculum">← Existing curriculum</a></header>
+<main><h1>From learned concepts to bug bounty investigations</h1><p class="muted">Incremental teaching release · Your existing Cyber Academy progress remains untouched. Linux and Networking are recorded as previously studied, not automatically certified as mastered.</p>
+<div class="panel"><h2>Prerequisite status</h2><p>Prior study: Computer & Linux; Networking. This release introduces Python functions, assertions and test cases before requiring them. HTTP authorization bridges remain deferred until HTTP and authorization are explicitly taught.</p><p id="status" role="status"></p></div>
+<section class="panel"><span class="tag">LESSON 1 · PYTHON FUNCTIONS · 45–60 MINUTES</span><h2>Why one passing test is not enough</h2>
+<p>A <strong>function</strong> receives input through parameters, executes statements and can return an output. A test is an experiment comparing actual output with an expected result. A passing assertion supports only the cases it checked, not every possible input.</p>
+<p>Consider two implementations that express different rules:</p>
+<pre><code>def double(x):
+    return x * 2
+
+def add_two(x):
+    return x + 2
+
+assert double(2) == 4
+assert add_two(2) == 4</code></pre>
+<p>Both pass for input 2. But input 3 distinguishes the rules: <code>double(3)</code> is 6, while <code>add_two(3)</code> is 5. A stronger test set includes representative values such as 0, 2, 3, negative numbers and unexpected types (where the specification defines what should happen).</p>
+<h3>Visual model</h3><pre><code>Input x → Function → Returned result → Assertion
+    2   → x * 2    → 4               → PASS
+    2   → x + 2    → 4               → PASS
+    3   → x * 2    → 6               → PASS (expect 6)
+    3   → x + 2    → 5               → FAIL (expect 6)</code></pre>
+<h3>Guided practice on Kubuntu</h3><p>Save the following as <code>test_rules.py</code>, then run <code>python3 -m unittest -v test_rules.py</code>. Python's standard-library unittest needs no installation.</p>
+<pre><code>import unittest
+
+def double(x):
+    return x * 2
+
+class RuleTests(unittest.TestCase):
+    def test_two(self):
+        self.assertEqual(double(2), 4)
+
+    def test_three(self):
+        self.assertEqual(double(3), 6)
+
+    def test_zero(self):
+        self.assertEqual(double(0), 0)
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>Expected: three tests pass. Change <code>return x * 2</code> to <code>return x + 2</code>. Expected: the test for 2 still passes; the tests for 3 and 0 fail. This demonstrates how test selection exposes incorrect behavior.</p>
+<details><summary>Common mistakes and debugging</summary><p>Indentation is significant in Python. Check the filename and current directory if the module cannot be imported. If an assertion fails, compare the expected value with the actual value before changing the test. Never change the expected value merely to force a pass.</p></details>
+<h3>Security bridge 1: input and business-rule testing</h3><p>A web application can implement pricing, quantities, eligibility and limits using functions. If you test only one ordinary value, an incorrect rule can look correct. In a local or authorized application, first identify the intended business rule, then test representative inputs and boundaries. A wrong calculation is not automatically a security vulnerability; establish a violated rule and meaningful impact.</p>
+<h3>Security bridge 2: validation and negative testing</h3><p>Functions also validate inputs. Think about zero, negative, missing, unusually large and wrong-type values. The goal is not to send every possible input blindly; it is to choose cases that distinguish plausible incorrect implementations. Testing behavior must remain within an application's authorized scope.</p>
+<h3>Independent exercise</h3><p>Without copying the example, write a function <code>shipping_cost(weight)</code> for this specification: weight must be a positive integer; weights 1–3 cost 50; weights 4–10 cost 80; other inputs raise <code>ValueError</code>. Write at least six tests covering both pricing ranges, the boundary between them and invalid input. Explain which defective implementation each test could detect.</p>
+<p><a href="https://docs.python.org/3/library/unittest.html" target="_blank" rel="noopener">Python unittest documentation</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P supplemental course</a></p></section>
+<section class="panel"><h2>Competency check</h2><p>Answer without using the example above. The assessment verifies conceptual discrimination; the independent exercise requires your own code and evidence.</p>
+<label>For input 3, what does <code>x * 2</code> return?<input id="a" inputmode="numeric" autocomplete="off"></label>
+<label>For input 3, what does <code>x + 2</code> return?<input id="b" inputmode="numeric" autocomplete="off"></label>
+<label>Why is a test with input 2 insufficient?<textarea id="reason" placeholder="Explain what the test fails to distinguish."></textarea></label>
+<button id="check">Check understanding</button><p id="feedback" role="status"></p>
+<label>Independent practice evidence (paste your test cases and observations; stored only in this browser)<textarea id="evidence" placeholder="Test inputs, expected results, actual results and what each test detects"></textarea></label><button id="save">Save evidence</button><p id="saved"></p></section>
+<section class="panel"><h2>Prerequisite-aware bridge inventory</h2><div id="bridges"></div><p class="muted">Deferred bridges are not taught, attempted or marked complete. They unlock in future releases after their prerequisite teaching and assessments exist.</p></section>
+<section class="panel"><h2>Progress backup</h2><p>Use this before changing devices or clearing browser data. Existing curriculum progress is stored separately under its original key.</p><button id="export">Export bridge progress</button></section>
+</main><script>
+'use strict';
+const key='cyberAcademy.appliedBridges.v1';
+let state;try{state=JSON.parse(localStorage.getItem(key))||{}}catch{state={}}
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(key,JSON.stringify(state))}
+function render(){const passed=!!state.conceptPassed;$('status').textContent=passed?'Python function test-design concept: demonstrated (guided check).':'Python function test-design concept: awaiting check.';$('status').className=passed?'good':'warn';$('evidence').value=state.evidence||'';$('bridges').innerHTML=[
+['Python functions → distinguish incorrect rules','Available now','Function parameters, return values and assertions taught in this lesson'],
+['Python functions → input boundaries','Available now','Test normal, edge and invalid inputs using locally written functions'],
+['Linux filesystem → web path traversal','Deferred','Requires web request routing and file-serving behavior'],
+['Networking → HTTP request investigation','Deferred','Requires HTTP request/response inspection lesson'],
+['Functions → API authorization testing','Deferred','Requires HTTP, sessions and authorization'],
+['Functions → race-condition investigations','Deferred','Requires state transitions and concurrency']
+].map(x=>'<p><strong>'+x[0]+'</strong> · <span class="'+(x[1]==='Available now'?'good':'warn')+'">'+x[1]+'</span><br><small>'+x[2]+'</small></p>').join('')}
+$('check').onclick=()=>{const a=$('a').value.trim(),b=$('b').value.trim(),r=$('reason').value.toLowerCase();const ok=a==='6'&&b==='5'&&r.length>=35&&(/same|both|identical|equal|distinguish|different|only|single/.test(r));$('feedback').textContent=ok?'Numerical cases correct and explanation recorded. This is a guided check, not independent mastery.':'Review both outputs and explain why one input cannot distinguish the implementations.';if(ok){state.conceptPassed=true;persist();render()}};
+$('save').onclick=()=>{state.evidence=$('evidence').value;persist();$('saved').textContent='Evidence saved locally; not automatically graded or certified.'};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({bridge:state,legacy:localStorage.getItem('cyberAcademy')},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cyber-academy-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+render();
+</script></body></html>
